@@ -106,6 +106,9 @@ codesign --force --sign - -r="designated => identifier \"$BUNDLE_ID\"" "$APP_DIR
 
 echo "==> Encerrando instância em execução"
 pkill -x "$APP_NAME" || true
+# O widget roda num processo próprio; se ficar vivo com o binário antigo, o
+# chronod recusa o build novo ("Bundle version did not match") e o widget para.
+pkill -f "$INSTALL_DIR/Contents/PlugIns/" || true
 
 echo "==> Instalando em $INSTALL_DIR"
 mkdir -p "$HOME/Applications"
