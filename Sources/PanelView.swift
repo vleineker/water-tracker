@@ -100,8 +100,8 @@ struct PanelView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            // PENDENTE: trocar pelo logo "√water" (20 pt de altura, claro e -dark) quando
-            // o build-logo.py do vleineker-site gerar o SVG. Ver design/doc_identidade-aplicar_v1.md.
+            // PENDENTE: trocar pelo logo do app (20 pt de altura, claro e escuro) quando
+            // o arquivo existir. Ver design/doc_identidade-aplicar_v1.md.
             Text("Gota").font(.headline).foregroundStyle(.primary)
             if NotificationManager.shared.authorizationDenied {
                 Image(systemName: "bell.slash")
@@ -330,6 +330,7 @@ struct PanelView: View {
                 .foregroundStyle(Color.gotaAccent)
         }
         .buttonStyle(.borderless)
+        .help("Abre a página da versão nova")
     }
 
     // MARK: - Garmin (só com o interruptor ligado e depois de um erro)

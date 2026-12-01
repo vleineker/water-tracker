@@ -19,6 +19,8 @@ enum WidgetBridge {
         let store = HydrationStore.shared
         publish(store.widgetSnapshot)
         drain()
+        // `publish` não grava quando o retrato não mudou, então a pasta pode não existir.
+        try? FileManager.default.createDirectory(at: WidgetSnapshot.inbox, withIntermediateDirectories: true)
         let descriptor = open(WidgetSnapshot.inbox.path, O_EVTONLY)
         guard descriptor >= 0 else { return }
         let source = DispatchSource.makeFileSystemObjectSource(fileDescriptor: descriptor, eventMask: .write, queue: .main)

@@ -15,7 +15,7 @@ request 14).
 4. **Aviso de versão.** Manter o comportamento. Texto `Nova versão X
    disponível`, sem o símbolo `arrow.down.circle`, na cor de destaque, logo
    acima do crédito.
-5. **Crédito.** `um app vleineker` no pé dos Ajustes do painel, em `.caption`,
+5. **Crédito.** `um app vleineker` como última linha do painel, em `.caption`,
    abrindo o site.
 6. **Destaque.** Trocar o azul do sistema por `#1d69b5` (claro) e `#8ccfff`
    (escuro) em `Color.gotaAccent`. No escuro, o rótulo do botão principal fica
@@ -47,8 +47,7 @@ iconutil -c icns AppIcon.iconset -o Resources/AppIcon.icns
 
 ## Molde comum aos quatro apps
 
-Decidido por Vitor em 2026-12-01, na sessão de design. Canvas com as pranchas:
-<https://claude.ai/artifact/KxEiFGW8XwQUKiWEPA4mpN>
+Decidido em 2026-12-01, na sessão de design.
 
 ### Nome e logo
 

@@ -38,6 +38,11 @@ cd garmin && npm ci && npm test
   salvo, login item). Toda regra nova entra aqui, com teste em `Tests/`.
 - `Sources/`: a parte que fala com o sistema (painel, barra de menus,
   notificações, arquivos, login item, ajudante do Garmin).
+- `Widget/`: o widget de desktop, uma extensão compilada à parte pelo
+  `build.sh`. A ficha em `Resources/Widget-Metadata.appintents` é escrita à mão
+  e precisa bater com o nome do módulo (`GotaWidget`) e do intent
+  (`AddBottleIntent`); se divergir, o "+" do widget para de funcionar sem erro
+  de build.
 - `garmin/`: o ajudante em Node que lê e grava a água no Garmin Connect. O
   contrato com o app está em `garmin/README.md`.
 

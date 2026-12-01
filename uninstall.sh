@@ -23,6 +23,9 @@ pkill -x "$APP_NAME" || true
 echo "==> Removendo app"
 rm -rf "$INSTALL_DIR"
 
+echo "==> Removendo dados do widget e a sessão do Garmin"
+rm -rf "$HOME/Library/Application Support/$APP_NAME"
+
 echo "==> Removendo preferências (defaults)"
 defaults delete "$BUNDLE_ID" 2>/dev/null || true
 

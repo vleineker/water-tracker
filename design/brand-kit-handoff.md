@@ -5,7 +5,9 @@ Para a sessão de design que vai criar o molde padronizado de ícones e logos do
 quatro apps (battery-bar, finance-app, water-tracker, dock-gesture) a partir do
 design system do vleineker.com.
 
-Este arquivo descreve só este app. Nada aqui foi aplicado ao código.
+Este arquivo descreve só este app, como ele estava antes da versão 1.3. O que a
+sessão de design decidiu, e que a 1.3 aplicou, está em
+`doc_identidade-aplicar_v1.md`.
 
 ## O pedido
 

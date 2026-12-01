@@ -165,7 +165,7 @@ mas o código é aberto e dá para compilar você mesmo.
 
 Na primeira abertura o app pede permissão de notificações e se
 registra como item de início — ver as seções "Notificações" e
-"Login item" mais abaixo.
+"Login item".
 
 ## Build
 
@@ -178,8 +178,8 @@ Compila via `swiftc` (SDK do Command Line Tools, sem Xcode), monta
 instala em `~/Applications/Gota.app` e abre. `build/` é removido ao
 final — a cópia instalada é a única fonte de verdade.
 
-Rebuildar após qualquer mudança em `Sources/` ou
-`Resources/Info.plist`: basta rodar `./build.sh` de novo.
+Rebuildar após qualquer mudança em `Sources/`, `Widget/` ou
+`Resources/`: basta rodar `./build.sh` de novo.
 
 ### Testes
 
@@ -188,9 +188,9 @@ Rebuildar após qualquer mudança em `Sources/` ou
 ```
 
 Testa as regras puras de `Sources/Core/` (progresso e meta, ritmo do
-lembrete, gota da barra, Atalho do iPhone, fila do Garmin, estado
-salvo, login item) com swift-testing. O `swift test` não funciona com
-o Command Line Tools sem Xcode (o SwiftPM não consegue ler o
+lembrete, gota da barra, Atalho do iPhone, fila do Garmin, retrato do
+widget, estado salvo, login item) com swift-testing. O `swift test` não
+funciona com o Command Line Tools sem Xcode (o SwiftPM não consegue ler o
 `Package.swift`), então o `test.sh` compila os testes direto com
 `swiftc` num executável em `build/GotaTests`. O `build.sh` roda os
 testes antes de compilar o app e para se algum falhar. O ajudante do
@@ -203,8 +203,8 @@ git config core.hooksPath hooks
 ```
 
 Ativa os hooks de `hooks/`: após `commit` ou `merge`/`pull` em `main`
-que mude `Sources/`, `Resources/` ou `build.sh`, o `./build.sh` roda
-em background (não trava o git). Log em `.git/hook-build.log`. Para
+que mude `Sources/`, `Widget/`, `Resources/`, `garmin/` ou `build.sh`,
+o `./build.sh` roda em background (não trava o git). Log em `.git/hook-build.log`. Para
 desativar: `git config --unset core.hooksPath`.
 
 ## Desinstalar
@@ -214,8 +214,10 @@ desativar: `git config --unset core.hooksPath`.
 ```
 
 Desregistra o login item, remove o LaunchAgent de fallback (se
-existir), mata o processo, remove `~/Applications/Gota.app` e limpa
-as preferências (`defaults delete com.vleineker.gota`).
+existir), mata o processo, remove `~/Applications/Gota.app`, limpa as
+preferências (`defaults delete com.vleineker.gota`) e apaga
+`~/Library/Application Support/Gota`, onde ficam os arquivos do widget
+e a sessão do Garmin. A pasta `Gota` do iCloud Drive fica.
 
 ## Debug do lembrete
 
