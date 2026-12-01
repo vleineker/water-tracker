@@ -41,7 +41,7 @@ if ! gh auth status >/dev/null 2>&1; then
 fi
 
 echo "==> Criando release v$VERSION"
-gh release create "v$VERSION" "$ZIP_PATH" \
+gh release create "v$VERSION" "$ZIP_PATH" --target "$(git rev-parse HEAD)" \
   --title "$APP_NAME v$VERSION" --notes-file - <<EOF
 O que é: Gota é um lembrete e tracker de água para a barra de menus
 do macOS.

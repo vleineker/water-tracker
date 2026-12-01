@@ -5,7 +5,7 @@
 BASE="$1"
 [ "$(git symbolic-ref --short -q HEAD)" = "main" ] || exit 0
 git rev-parse -q --verify "$BASE" >/dev/null || exit 0
-git diff --quiet "$BASE" HEAD -- Sources Resources build.sh && exit 0
+git diff --quiet "$BASE" HEAD -- Sources Widget Resources garmin build.sh && exit 0
 
 # Log em .git/ (não em build/: o build.sh apaga build/ no início).
 LOG="$(git rev-parse --absolute-git-dir)/hook-build.log"

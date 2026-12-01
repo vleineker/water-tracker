@@ -1,8 +1,13 @@
-# Gota
+<!-- markdownlint-disable MD033 MD041 -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/logo-dark.svg">
+  <img src="design/logo.svg" alt="Water Tracker" height="40">
+</picture>
+<!-- markdownlint-enable MD033 -->
 
-Lembrete e tracker de água na barra de menus do macOS. Registre cada
-garrafa pelo Mac, por um Atalho do iPhone ou, se quiser, pelo relógio
-Garmin, e tudo cai no mesmo dia.
+Um app [vleineker](https://vleineker.com). Lembrete e tracker de água na
+barra de menus do macOS. Registre cada garrafa pelo Mac, por um Atalho do
+iPhone ou, se quiser, pelo relógio Garmin, e tudo cai no mesmo dia.
 
 App nativo em Swift/SwiftUI (`MenuBarExtra`), sem Dock, para macOS 14
 ou superior. O app em Swift não tem dependências e compila direto com
@@ -44,6 +49,19 @@ Notificações > Gota**, trocar o estilo de **Banners** para
 "Lembrar em 15 min") ficam escondidas sob "Opções". Com as
 notificações negadas, o painel mostra um sino cortado ao lado do
 nome.
+
+### Widget de desktop
+
+O Gota traz um widget para o desktop do macOS: o cartão é um tanque que
+enche conforme o dia avança rumo à meta, e o "+" registra uma garrafa
+sem abrir o painel. Para colocar: clique com o botão direito no
+desktop, **Editar Widgets**, procure **Gota** e arraste.
+
+O widget roda isolado do app, então os dois conversam por arquivos em
+`~/Library/Application Support/Gota/widget`: o app grava o total do
+dia, e cada toque no "+" deixa um arquivo que o app soma e apaga. Com o
+Gota fechado, o toque fica guardado e entra quando o app abrir no mesmo
+dia.
 
 ### Registrar pelo iPhone (Atalho)
 
@@ -129,7 +147,7 @@ Compila localmente, binário universal (Apple Silicon e Intel), macOS
 
 ### Pelo zip (Releases)
 
-1. Baixe `Gota-x.y.z.zip` na página de Releases do repositório.
+1. Baixe `Gota-<versão>.zip` na página de Releases do repositório.
 2. Descompacte e mova `Gota.app` para `~/Applications` (ou
    `/Applications`).
 3. Abra o app.
@@ -145,12 +163,12 @@ mas o código é aberto e dá para compilar você mesmo.
 - **Alternativa via terminal**, sem passar pelo aviso:
 
   ```bash
-  xattr -d com.apple.quarantine ~/Applications/Gota.app
+  xattr -dr com.apple.quarantine ~/Applications/Gota.app
   ```
 
 Na primeira abertura o app pede permissão de notificações e se
 registra como item de início — ver as seções "Notificações" e
-"Login item" mais abaixo.
+"Login item".
 
 ## Build
 
@@ -163,8 +181,8 @@ Compila via `swiftc` (SDK do Command Line Tools, sem Xcode), monta
 instala em `~/Applications/Gota.app` e abre. `build/` é removido ao
 final — a cópia instalada é a única fonte de verdade.
 
-Rebuildar após qualquer mudança em `Sources/` ou
-`Resources/Info.plist`: basta rodar `./build.sh` de novo.
+Rebuildar após qualquer mudança em `Sources/`, `Widget/` ou
+`Resources/`: basta rodar `./build.sh` de novo.
 
 ### Testes
 
@@ -173,9 +191,9 @@ Rebuildar após qualquer mudança em `Sources/` ou
 ```
 
 Testa as regras puras de `Sources/Core/` (progresso e meta, ritmo do
-lembrete, gota da barra, Atalho do iPhone, fila do Garmin, estado
-salvo, login item) com swift-testing. O `swift test` não funciona com
-o Command Line Tools sem Xcode (o SwiftPM não consegue ler o
+lembrete, gota da barra, Atalho do iPhone, fila do Garmin, retrato do
+widget, estado salvo, login item) com swift-testing. O `swift test` não
+funciona com o Command Line Tools sem Xcode (o SwiftPM não consegue ler o
 `Package.swift`), então o `test.sh` compila os testes direto com
 `swiftc` num executável em `build/GotaTests`. O `build.sh` roda os
 testes antes de compilar o app e para se algum falhar. O ajudante do
@@ -188,9 +206,9 @@ git config core.hooksPath hooks
 ```
 
 Ativa os hooks de `hooks/`: após `commit` ou `merge`/`pull` em `main`
-que mude `Sources/`, `Resources/` ou `build.sh`, o `./build.sh` roda
-em background (não trava o git). Log em `.git/hook-build.log`. Para
-desativar: `git config --unset core.hooksPath`.
+que mude `Sources/`, `Widget/`, `Resources/`, `garmin/` ou `build.sh`,
+o `./build.sh` roda em background (não trava o git). Log em
+`.git/hook-build.log`. Para desativar: `git config --unset core.hooksPath`.
 
 ## Desinstalar
 
@@ -199,8 +217,10 @@ desativar: `git config --unset core.hooksPath`.
 ```
 
 Desregistra o login item, remove o LaunchAgent de fallback (se
-existir), mata o processo, remove `~/Applications/Gota.app` e limpa
-as preferências (`defaults delete com.vleineker.gota`).
+existir), mata o processo, remove `~/Applications/Gota.app`, limpa as
+preferências (`defaults delete com.vleineker.gota`) e apaga
+`~/Library/Application Support/Gota`, onde ficam os arquivos do widget
+e a sessão do Garmin. A pasta `Gota` do iCloud Drive fica.
 
 ## Debug do lembrete
 
@@ -240,6 +260,16 @@ Se o registro pelo sistema falhar, o Gota grava um LaunchAgent de
 reserva em `~/Library/LaunchAgents/com.vleineker.gota.plist`.
 Desligar "Abrir ao iniciar sessão" apaga esse arquivo, se ele
 existir.
+
+## Identidade e pendências
+
+Desde a versão 1.3 o app segue a identidade comum dos apps
+[vleineker](https://vleineker.com): ícone chapado, cor de destaque da
+marca e a linha "um app vleineker" no pé do painel. As regras estão em
+`design/doc_identidade-aplicar_v1.md`.
+
+Pendente: o app vai passar a se chamar Water Tracker, como o logo já
+diz. Até lá, o nome no app e nos arquivos continua Gota.
 
 ## Contribuir e licença
 
