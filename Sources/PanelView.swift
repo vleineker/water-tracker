@@ -100,8 +100,8 @@ struct PanelView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
-            // PENDENTE: trocar pelo logo do app (20 pt de altura, claro e escuro) quando
-            // o arquivo existir. Ver design/doc_identidade-aplicar_v1.md.
+            // PENDENTE: trocar pelo logo do app (design/logo.svg, 20 pt de altura, claro e
+            // escuro) junto com a troca de nome para Water Tracker.
             Text("Gota").font(.headline).foregroundStyle(.primary)
             if NotificationManager.shared.authorizationDenied {
                 Image(systemName: "bell.slash")

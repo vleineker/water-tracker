@@ -1,10 +1,13 @@
-# Gota
+<!-- markdownlint-disable MD033 MD041 -->
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="design/logo-dark.svg">
+  <img src="design/logo.svg" alt="Water Tracker" height="40">
+</picture>
+<!-- markdownlint-enable MD033 -->
 
-Um app [vleineker](https://vleineker.com).
-
-Lembrete e tracker de água na barra de menus do macOS. Registre cada
-garrafa pelo Mac, por um Atalho do iPhone ou, se quiser, pelo relógio
-Garmin, e tudo cai no mesmo dia.
+Um app [vleineker](https://vleineker.com). Lembrete e tracker de água na
+barra de menus do macOS. Registre cada garrafa pelo Mac, por um Atalho do
+iPhone ou, se quiser, pelo relógio Garmin, e tudo cai no mesmo dia.
 
 App nativo em Swift/SwiftUI (`MenuBarExtra`), sem Dock, para macOS 14
 ou superior. O app em Swift não tem dependências e compila direto com
@@ -144,7 +147,7 @@ Compila localmente, binário universal (Apple Silicon e Intel), macOS
 
 ### Pelo zip (Releases)
 
-1. Baixe `Gota-x.y.zip` na página de Releases do repositório.
+1. Baixe `Gota-<versão>.zip` na página de Releases do repositório.
 2. Descompacte e mova `Gota.app` para `~/Applications` (ou
    `/Applications`).
 3. Abra o app.
@@ -265,12 +268,8 @@ Desde a versão 1.3 o app segue a identidade comum dos apps
 marca e a linha "um app vleineker" no pé do painel. As regras estão em
 `design/doc_identidade-aplicar_v1.md`.
 
-Pendente:
-
-- O logo do app ainda não existe. Ele entra no topo do painel e deste
-  README quando o gerador de logos do site produzir o arquivo.
-- O app vai passar a se chamar Water Tracker. Até lá, o nome no app e
-  nos arquivos continua Gota.
+Pendente: o app vai passar a se chamar Water Tracker, como o logo já
+diz. Até lá, o nome no app e nos arquivos continua Gota.
 
 ## Contribuir e licença
 
