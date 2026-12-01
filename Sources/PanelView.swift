@@ -13,9 +13,20 @@ final class PanelUIState {
 }
 
 extension Color {
-    /// Acento único do painel, fixado em systemBlue. `Color.accentColor` segue o
-    /// acento do macOS e com "Grafite" deixava o "+1 garrafa" e a barra cinzas.
-    static let gotaAccent = Color(nsColor: .systemBlue)
+    /// Acento único do painel: o destaque do design system do vleineker.com, `#1d69b5`
+    /// no claro e `#8ccfff` no escuro. É fixo porque `Color.accentColor` segue o acento
+    /// do macOS e com "Grafite" deixava o "+1 garrafa" e a barra cinzas.
+    static let gotaAccent = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
+            ? NSColor(srgbRed: 0x8c / 255, green: 0xcf / 255, blue: 1, alpha: 1)
+            : NSColor(srgbRed: 0x1d / 255, green: 0x69 / 255, blue: 0xb5 / 255, alpha: 1)
+    })
+
+    /// Rótulo sobre o botão cheio no acento: branco no claro (5,6:1) e preto no escuro,
+    /// onde branco sobre `#8ccfff` ficaria em 1,7:1.
+    static let gotaOnAccent = Color(nsColor: NSColor(name: nil) { appearance in
+        appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .black : .white
+    })
 }
 
 struct PanelView: View {
@@ -57,11 +68,17 @@ struct PanelView: View {
             if store.settings.garminEnabled, let problem = garmin.problem {
                 garminRow(problem)
             }
-            if let release = updater.available {
-                updateRow(release)
-            }
             footer
+            // Molde comum dos apps vleineker: o aviso de versão fica logo acima do
+            // crédito, e o crédito é a última linha do app.
+            VStack(alignment: .leading, spacing: 2) {
+                if let release = updater.available {
+                    updateRow(release)
+                }
+                credit
+            }
         }
+        .monospacedDigit()
         .padding(.top, 12)
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
@@ -83,6 +100,8 @@ struct PanelView: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
+            // PENDENTE: trocar pelo logo "√water" (20 pt de altura, claro e -dark) quando
+            // o build-logo.py do vleineker-site gerar o SVG. Ver design/doc_identidade-aplicar_v1.md.
             Text("Gota").font(.headline).foregroundStyle(.primary)
             if NotificationManager.shared.authorizationDenied {
                 Image(systemName: "bell.slash")
@@ -164,8 +183,12 @@ struct PanelView: View {
                         Button("+1 garrafa") { withAnimation(.easeOut(duration: 0.2)) { store.add(1) } }
                             .buttonStyle(.bordered)
                     } else {
-                        Button("+1 garrafa") { withAnimation(.easeOut(duration: 0.2)) { store.add(1) } }
-                            .buttonStyle(.borderedProminent)
+                        Button {
+                            withAnimation(.easeOut(duration: 0.2)) { store.add(1) }
+                        } label: {
+                            Text("+1 garrafa").foregroundStyle(Color.gotaOnAccent)
+                        }
+                        .buttonStyle(.borderedProminent)
                     }
                 }
                 .controlSize(.regular)
@@ -183,7 +206,7 @@ struct PanelView: View {
 
     private var removeConfirmation: some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("Deseja realmente remover uma garrafa?")
+            Text("Remove uma garrafa de hoje.")
                 .font(.caption)
                 .foregroundStyle(.secondary)
             HStack {
@@ -225,7 +248,6 @@ struct PanelView: View {
             Text("Ajustes")
                 .font(.caption)
                 .fontWeight(.semibold)
-                .textCase(.uppercase)
                 .foregroundStyle(.secondary)
 
             settingsRow("Garrafa", value: "\(store.settings.bottleML) ml") {
@@ -303,11 +325,9 @@ struct PanelView: View {
         Button {
             NSWorkspace.shared.open(release.url)
         } label: {
-            HStack(spacing: 4) {
-                Image(systemName: "arrow.down.circle").foregroundStyle(Color.gotaAccent)
-                Text("Nova versão \(release.version) disponível").foregroundStyle(.secondary)
-            }
-            .font(.caption)
+            Text("Nova versão \(release.version) disponível")
+                .font(.caption)
+                .foregroundStyle(Color.gotaAccent)
         }
         .buttonStyle(.borderless)
     }
@@ -342,6 +362,18 @@ struct PanelView: View {
         let pending = store.garminQueue.count
         guard pending > 0 else { return problem.message }
         return problem.message + (pending == 1 ? " 1 registro na fila." : " \(pending) registros na fila.")
+    }
+
+    // MARK: - Crédito (última linha do app, igual nos apps vleineker)
+
+    private var credit: some View {
+        Button {
+            NSWorkspace.shared.open(URL(string: "https://vleineker.com")!)
+        } label: {
+            Text("um app vleineker").font(.caption).foregroundStyle(.secondary)
+        }
+        .buttonStyle(.borderless)
+        .help("Abre vleineker.com")
     }
 
     // MARK: - [6] Rodapé

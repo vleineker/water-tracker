@@ -1,5 +1,10 @@
 # Gota
 
+<!-- PENDENTE: logo "√water" (design/logo.svg e design/logo-dark.svg) no lugar
+     do título, quando o build-logo.py do vleineker-site gerar os arquivos. -->
+
+Um app [vleineker](https://vleineker.com).
+
 Lembrete e tracker de água na barra de menus do macOS. Registre cada
 garrafa pelo Mac, por um Atalho do iPhone ou, se quiser, pelo relógio
 Garmin, e tudo cai no mesmo dia.

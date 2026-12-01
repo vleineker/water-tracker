@@ -92,7 +92,8 @@ struct TankView: View {
     /// conteúdo (e não no fundo) e, nesse modo, usa branco translúcido no lugar do azul.
     @Environment(\.widgetRenderingMode) private var renderingMode
 
-    private static let blue = Color(nsColor: .systemBlue)
+    /// Azul da marca (`azul` do design system do vleineker.com), igual nos dois temas.
+    private static let blue = Color(red: 0x1d / 255, green: 0x69 / 255, blue: 0xb5 / 255)
 
     private var faded: Bool { renderingMode != .fullColor }
 
@@ -113,12 +114,14 @@ struct TankView: View {
                     .foregroundStyle(.white)
                 Text("\(snapshot.bottles) de \(snapshot.goalBottles) garrafas")
                     .font(.caption)
-                    .foregroundStyle(.white.opacity(0.7))
+                    // 92% de branco: 5,0:1 sobre o azul da água (70% ficava em 3,6:1).
+                    .foregroundStyle(.white.opacity(0.92))
                 Spacer()
                 Text(liters)
                     .font(.caption.weight(.medium))
                     .foregroundStyle(.white)
             }
+            .monospacedDigit()
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .padding(16)
 
@@ -133,7 +136,8 @@ struct TankView: View {
             .padding(14)
         }
         .containerBackground(for: .widget) {
-            Color(red: 0.11, green: 0.11, blue: 0.12)
+            // `surface` escuro do design system: #191b20.
+            Color(red: 0x19 / 255, green: 0x1b / 255, blue: 0x20 / 255)
         }
     }
 }
@@ -145,7 +149,7 @@ struct GotaWidget: Widget {
             TankView(snapshot: entry.snapshot)
         }
         .configurationDisplayName("Gota")
-        .description("Quanto você já bebeu hoje, com um toque para registrar uma garrafa.")
+        .description("Água de hoje rumo à meta. Um toque registra uma garrafa.")
         .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }
