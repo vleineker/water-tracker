@@ -19,6 +19,7 @@ fi
 
 echo "==> Encerrando processo"
 pkill -x "$APP_NAME" || true
+pkill -f "$INSTALL_DIR/Contents/PlugIns/" || true
 
 echo "==> Removendo app"
 rm -rf "$INSTALL_DIR"
