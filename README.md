@@ -268,8 +268,10 @@ Desde a versão 1.3 o app segue a identidade comum dos apps
 marca e a linha "um app vleineker" no pé do painel. As regras estão em
 `design/doc_identidade-aplicar_v1.md`.
 
-Pendente: o app vai passar a se chamar Water Tracker, como o logo já
-diz. Até lá, o nome no app e nos arquivos continua Gota.
+O app se chamava Gota até a versão 1.3.1. O identificador
+(`com.vleineker.gota`), as preferências e a pasta
+`~/Library/Application Support/Gota` mantêm o nome antigo, para não
+perder os dados de quem já usa o app.
 
 ## Contribuir e licença
 
