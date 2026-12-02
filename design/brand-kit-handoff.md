@@ -53,7 +53,7 @@ repositório e não foi aplicada. O design deve partir de "Water Tracker".
 - **Topo do painel:** texto "Gota" em `.headline`, cor primária do sistema, sem
   logo. Em `Sources/PanelView.swift`, `header`.
 - **Cor de destaque:** azul do sistema, fixado para não ficar cinza com o
-  destaque Grafite do macOS. Em `Sources/PanelView.swift`, `Color.gotaAccent`.
+  destaque Grafite do macOS. Em `Sources/PanelView.swift`, `Color.waterTrackerAccent`.
 - **Widget de desktop:** tanque com água em azul do sistema sobre fundo
   `#1C1C1F`, percentual em SF Rounded 38 e botão "+" circular branco. Em
   `Widget/GotaWidget.swift`, `TankView`.

@@ -18,7 +18,7 @@ request 14).
 5. **Crédito.** `um app vleineker` como última linha do painel, em `.caption`,
    abrindo o site.
 6. **Destaque.** Trocar o azul do sistema por `#1d69b5` (claro) e `#8ccfff`
-   (escuro) em `Color.gotaAccent`. No escuro, o rótulo do botão principal fica
+   (escuro) em `Color.waterTrackerAccent`. No escuro, o rótulo do botão principal fica
    preto.
 7. **Widget.** Água em `#1D69B5`, texto branco, fundo `#191b20`. Recalcular o
    contraste da legenda com as cores finais.
