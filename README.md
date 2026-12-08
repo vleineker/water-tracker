@@ -268,7 +268,7 @@ Desde a versão 1.3 o app segue a identidade comum dos apps
 marca e a linha "um app vleineker" no pé do painel. As regras estão em
 `design/doc_identidade-aplicar_v1.md`.
 
-O app se chamava Gota até a versão 1.3.1. O identificador
+O app se chamava Gota até a versão 1.3.2. O identificador
 (`com.vleineker.gota`), as preferências e a pasta
 `~/Library/Application Support/Gota` mantêm o nome antigo, para não
 perder os dados de quem já usa o app.

@@ -84,7 +84,7 @@ Não altere funcionalidades, textos de ação ("+1 garrafa", "Bebi uma garrafa",
 
 Traga o markdown do handoff e os PNGs para esta pasta — o handoff final ficou
 em `~/projects/water-tracker/design/water-tracker-handoff.md`, não em `docs/` — e abra a
-demanda com Futaba: "implementa o handoff de design v2 do Water Tracker". O bug
+demanda: "implementa o handoff de design v2 do Water Tracker". O bug
 funcional já conhecido na época (o painel mostra "Notificações desativadas"
 mesmo com permissão concedida; status precisa ser relido via
 `getNotificationSettings` ao abrir o painel, não só no launch) foi corrigido no
