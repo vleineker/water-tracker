@@ -101,6 +101,39 @@ struct IdempotencyTests {
     }
 }
 
+@Suite("Estilo do lembrete")
+struct ReminderStyleTests {
+    @Test func savedDataWithoutTheFieldStaysOnNotification() throws {
+        let json = #"{"bottleML":750,"goalBottles":3,"intervalMin":45,"startHour":9,"endHour":21,"garminEnabled":true}"#
+        let settings = try JSONDecoder().decode(Settings.self, from: data(json))
+        #expect(settings.reminderStyle == .notification)
+        #expect(settings.bottleML == 750)
+        #expect(settings.garminEnabled)
+    }
+
+    @Test func unknownValueFallsBackWithoutLosingTheRest() throws {
+        let json = #"{"bottleML":650,"reminderStyle":"hologram"}"#
+        let settings = try JSONDecoder().decode(Settings.self, from: data(json))
+        #expect(settings.reminderStyle == .notification)
+        #expect(settings.bottleML == 650)
+    }
+
+    @Test func islandRoundTripsThroughJSON() throws {
+        let settings = Settings(reminderStyle: .island)
+        let decoded = try JSONDecoder().decode(Settings.self, from: JSONEncoder().encode(settings))
+        #expect(decoded.reminderStyle == .island)
+        #expect(decoded == settings)
+    }
+
+    @Test func validationKeepsTheStyle() {
+        let current = Settings()
+        var proposed = current
+        proposed.reminderStyle = .island
+        proposed.startHour = 23
+        #expect(HydrationLog.validated(proposed, from: current).reminderStyle == .island)
+    }
+}
+
 @Suite("Soma em ml")
 struct AddInMLTests {
     @Test func plusOneAddsBottleML() {

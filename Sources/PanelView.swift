@@ -68,15 +68,12 @@ struct PanelView: View {
             if store.settings.garminEnabled, let problem = garmin.problem {
                 garminRow(problem)
             }
-            footer
-            // Molde comum dos apps vleineker: o aviso de versão fica logo acima do
-            // crédito, e o crédito é a última linha do app.
-            VStack(alignment: .leading, spacing: 2) {
-                if let release = updater.available {
-                    updateRow(release)
-                }
-                credit
+            // O aviso de versão fica logo acima da última linha do app, que leva a
+            // engrenagem, o crédito no meio e o "Sair".
+            if let release = updater.available {
+                updateRow(release)
             }
+            footer
         }
         .monospacedDigit()
         .padding(.top, 12)
@@ -103,7 +100,8 @@ struct PanelView: View {
             // PENDENTE: trocar pelo logo do app (design/logo.svg, 20 pt de altura, claro e
             // escuro) junto com a troca de nome para Water Tracker.
             Text("Water Tracker").font(.headline).foregroundStyle(.primary)
-            if NotificationManager.shared.authorizationDenied {
+            if store.settings.reminderStyle == .notification,
+               NotificationManager.shared.authorizationDenied {
                 Image(systemName: "bell.slash")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -276,6 +274,20 @@ struct PanelView: View {
                     .controlSize(.small)
             }
 
+            HStack(spacing: 8) {
+                Text("Lembrete").font(.body).foregroundStyle(.primary)
+                Spacer()
+                Picker("Lembrete", selection: store.binding(\.reminderStyle)) {
+                    Text("Notificação").tag(ReminderStyle.notification)
+                    Text("Ilha").tag(ReminderStyle.island)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .controlSize(.small)
+                .fixedSize()
+            }
+            .frame(height: 20)
+
             Toggle("Abrir ao iniciar sessão", isOn: loginToggleBinding)
                 .toggleStyle(.switch)
                 .controlSize(.small)
@@ -300,7 +312,12 @@ struct PanelView: View {
             Spacer().frame(height: 2)
 
             Button("Testar lembrete") {
-                NotificationManager.shared.postReminder()
+                if store.settings.reminderStyle == .island {
+                    ReminderIsland.shared.update(log: store.log)
+                    ReminderIsland.shared.showReminder(counts: false)
+                } else {
+                    NotificationManager.shared.postReminder()
+                }
             }
             .buttonStyle(.bordered)
             .controlSize(.regular)
@@ -404,5 +421,8 @@ struct PanelView: View {
             .keyboardShortcut("q")
             .padding(.trailing, -6)
         }
+        // Centrado no painel, não no espaço que sobra entre a engrenagem e o "Sair",
+        // que têm larguras diferentes.
+        .overlay { credit }
     }
 }

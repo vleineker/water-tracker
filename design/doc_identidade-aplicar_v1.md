@@ -74,7 +74,18 @@ Decidido em 2026-12-01, na sessão de design.
 - Um ponto laranja `#E8622A` por ícone.
 - Grade de 64: o desenho ocupa 38 de 64, centrado.
 - Forma de fora: o quadrado arredondado do macOS (824 em tela de 1024, raio
-  185). É a única exceção ao teto de 8 px de raio do design system.
+  185). É uma das duas exceções ao teto de 8 px de raio do design system; a
+  outra é a ilha do lembrete, abaixo.
+
+### Ilha do lembrete
+
+- Segunda exceção ao teto de 8 px de raio (decisão de 2026-12-08), porque imita
+  o Dynamic Island: a forma compacta é pílula (raio = altura ÷ 2) e a expandida
+  usa raio 24.
+- Raio de dentro = raio de fora − padding: com padding 14, o botão cheio fica
+  com raio 10.
+- Fundo sempre preto, acento `#8ccfff` com rótulo preto, ponto laranja
+  `#E8622A` na gota da meta batida.
 
 ### Barra de menus
 
