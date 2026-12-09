@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ilha do lembrete — versões para comparar</title>
+<style>
+  :root {
+    --accent: #8ccfff;
+    --orange: #e8622a;
+    --gray: #9a9a9a;
+    --chip: #2b2b2d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 32px 40px 60px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: #f4f4f2; color: #1b1b1b;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: #555; margin: 0 0 28px; max-width: 900px; line-height: 1.45; font-size: 14px; }
+  .variant { margin-bottom: 40px; }
+  .variant h2 { font-size: 17px; margin: 0 0 2px; }
+  .variant p { margin: 0 0 12px; color: #555; font-size: 13px; max-width: 900px; line-height: 1.4; }
+  .row { display: grid; grid-template-columns: repeat(4, 420px); gap: 16px; }
+  .cap { font-size: 12px; color: #666; margin: 6px 2px 0; }
+
+  /* Tela de mentira: papel de parede, barra de menus e notch. */
+  .screen {
+    position: relative; width: 420px; height: 210px; overflow: hidden; border-radius: 10px;
+    background: linear-gradient(160deg, #3c5a7a 0%, #7a8fa6 45%, #c9b8a4 100%);
+  }
+  .menubar {
+    position: absolute; inset: 0 0 auto 0; height: 32px;
+    background: rgba(30, 30, 34, .35); backdrop-filter: blur(20px);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 12px; color: #fff; font-size: 13px; font-weight: 500;
+  }
+  .menubar .l span { margin-right: 14px; opacity: .92; }
+  .menubar .r { opacity: .9; font-size: 12px; }
+  .notch {
+    position: absolute; top: 0; left: 50%; width: 180px; height: 32px; margin-left: -90px;
+    background: #000; border-radius: 0 0 9px 9px; z-index: 1;
+  }
+
+  /* A ilha: presa ao topo, centrada no notch. */
+  .island {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+    background: #000; color: #fff; z-index: 2;
+  }
+  /* Orelhas côncavas: a ilha "escorre" da borda da tela em vez de pendurar uma caixa. */
+  .ears::before, .ears::after {
+    content: ""; position: absolute; top: 0; width: var(--ear); height: var(--ear);
+  }
+  .ears::before { left: calc(-1 * var(--ear)); background: radial-gradient(circle at 0 100%, transparent calc(var(--ear) - .5px), #000 var(--ear)); }
+  .ears::after { right: calc(-1 * var(--ear)); background: radial-gradient(circle at 100% 100%, transparent calc(var(--ear) - .5px), #000 var(--ear)); }
+
+  /* Faixa do notch: o que fica à esquerda e à direita dele. */
+  .band { height: 32px; display: flex; align-items: center; justify-content: space-between; }
+  .num { font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
+  .t1 { font-size: 15px; font-weight: 600; letter-spacing: -.01em; }
+  .t2 { font-size: 12px; color: var(--gray); margin-top: 1px; font-variant-numeric: tabular-nums; }
+  .bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.16); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: var(--accent); border-radius: 2px; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 30px; padding: 0 14px; font-size: 13px; font-weight: 600; border-radius: 15px;
+    background: var(--accent); color: #000; white-space: nowrap;
+  }
+  .btn.ghost { background: var(--chip); color: #fff; font-weight: 500; }
+  .icon-btn {
+    width: 34px; height: 34px; border-radius: 17px; display: inline-flex;
+    align-items: center; justify-content: center; background: var(--chip); color: #fff;
+  }
+  .icon-btn.fill { background: var(--accent); color: #000; }
+  .link { color: var(--accent); font-size: 12px; }
+  .accent { color: var(--accent); }
+</style>
+</head>
+<body>
+<h1>Ilha do lembrete: versões para comparar</h1>
+<p class="lead">
+  Cada linha é uma direção, com os quatro estados: compacta, lembrete atrasado, confirmação da garrafa e meta batida.
+  A primeira linha é a ilha que está no app hoje, para comparar. Todas seguem as regras fixas: fundo preto,
+  acento <code>#8ccfff</code> com rótulo preto, ponto laranja <code>#E8622A</code> na meta, pílula com raio = altura ÷ 2
+  e raio de dentro = raio de fora − padding.
+</p>
+
+<div id="root"></div>
+
+<script>
+/* Gota do drop-empty.svg (coordenadas originais), com água subindo por `level`. */
+let uid = 0;
+function drop(size, level = 0, { bubble = false, color = "var(--accent)" } = {}) {
+  const id = "d" + (uid++);
+  const path = "M512,285 C512,285 342.8,416.6 342.8,585.8 A169.2,169.2 0 1 0 681.2,585.8 C681.2,416.6 512,285 512,285 Z";
+  // Altura útil da gota: de 285 (ponta) a 755 (fundo).
+  const top = 755 - level * 470;
+  return `<svg width="${size}" height="${size}" viewBox="300 270 424 500" style="display:block;flex:none">
+    <defs><clipPath id="${id}"><path d="${path}"/></clipPath></defs>
+    <rect x="300" y="${top}" width="424" height="${770 - top}" clip-path="url(#${id})" fill="${color}"/>
+    <path d="${path}" fill="none" stroke="${color}" stroke-width="48.9"/>
+    ${bubble ? `<circle cx="455" cy="560" r="52" fill="var(--orange)"/>` : ""}
+  </svg>`;
+}
+/* Anel de progresso com a gota dentro. */
+function ring(size, value, { stroke = 4, inner = true, bubble = false } = {}) {
+  const r = (size - stroke) / 2, c = 2 * Math.PI * r;
+  return `<div style="position:relative;width:${size}px;height:${size}px;flex:none">
+    <svg width="${size}" height="${size}" style="position:absolute;inset:0;transform:rotate(-90deg)">
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="rgba(255,255,255,.16)" stroke-width="${stroke}"/>
+      <circle cx="${size/2}" cy="${size/2}" r="${r}" fill="none" stroke="var(--accent)" stroke-width="${stroke}"
+        stroke-linecap="round" stroke-dasharray="${c * value} ${c}"/>
+    </svg>
+    ${inner ? `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${drop(size * 0.46, value, { bubble })}</div>` : ""}
+  </div>`;
+}
+const check = (s = 18, color = "var(--accent)") =>
+  `<svg width="${s}" height="${s}" viewBox="0 0 20 20" style="flex:none"><circle cx="10" cy="10" r="10" fill="${color}"/><path d="M5.6 10.3l2.9 2.9 5.9-6.1" fill="none" stroke="#000" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const plus = `<svg width="14" height="14" viewBox="0 0 14 14"><path d="M7 1.5v11M1.5 7h11" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>`;
+const clock = `<svg width="16" height="16" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.3" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 4.6V8l2.3 1.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+
+/* Moldura: tela de mentira com a ilha dentro. */
+function screen(islandHTML) {
+  return `<div class="screen">
+    <div class="menubar"><div class="l"><span></span><span>Arquivo</span><span>Editar</span><span>Ver</span></div><div class="r">ter 8 dez 15:42</div></div>
+    <div class="notch"></div>
+    ${islandHTML}
+  </div>`;
+}
+/* Ilha presa ao notch. `w`/`h` total, `r` raio de baixo, `ears` orelhas. */
+function island({ w, h, r, ears = 0, pad = 0, html }) {
+  const style = `width:${w}px;height:${h}px;border-radius:0 0 ${r}px ${r}px;--ear:${ears}px;padding:0 ${pad}px`;
+  return `<div class="island ${ears ? "ears" : ""}" style="${style}">${html}</div>`;
+}
+
+const variants = [
+  {
+    name: "Hoje (no app)",
+    note: "Para referência: caixa de cantos 24 pendurada no notch, sem orelhas; texto alinhado à esquerda; faixa do notch vazia no estado expandido.",
+    states: [
+      ["Compacta", island({ w: 264, h: 32, r: 16, pad: 13, html: `<div class="band">${drop(14, .5)}<span class="num">2/4</span></div>` })],
+      ["Lembrete", island({ w: 340, h: 154, r: 24, html: `
+        <div style="height:32px"></div>
+        <div style="padding:14px">
+          <div style="display:flex;gap:10px;align-items:center">${drop(22, .5)}<div><div class="t1">Hora de beber água</div><div class="t2">2 de 4 garrafas</div></div></div>
+          <div class="bar" style="margin:12px 0 14px"><i style="width:50%"></i></div>
+          <div style="display:flex;gap:12px;align-items:center"><span class="btn" style="border-radius:10px;height:28px">Bebi uma garrafa</span><span class="link">Lembrar em 15 min</span></div>
+        </div>` })],
+      ["Confirmação", island({ w: 340, h: 90, r: 24, html: `
+        <div style="height:32px"></div>
+        <div style="padding:14px;display:flex;gap:10px;align-items:center">${drop(22, .75)}<div><div class="t1" style="font-size:14px">Garrafa registrada</div><div class="t2">3 de 4 garrafas</div></div></div>` })],
+      ["Meta batida", island({ w: 340, h: 90, r: 24, html: `
+        <div style="height:32px"></div>
+        <div style="padding:14px;display:flex;gap:10px;align-items:center">${drop(22, 1, { bubble: true })}<div style="flex:1"><div class="t1" style="font-size:14px">Meta do dia batida</div><div class="t2">4 de 4 garrafas</div></div>${check(18)}</div>` })],
+    ],
+  },
+  {
+    name: "A · Fiel ao Dynamic Island",
+    note: "Orelhas côncavas fazem a ilha nascer da borda da tela. A faixa do notch é usada: gota à esquerda, contagem à direita, também no expandido. Cantos de baixo maiores (raio 30), dois botões em pílula do mesmo tamanho e concêntricos (30 − 15 de padding = 15). Confirmação não expande: a compacta só alarga e mostra “+1”.",
+    states: [
+      ["Compacta", island({ w: 262, h: 32, r: 16, ears: 8, pad: 14, html: `<div class="band">${drop(15, .5)}<span class="num">2/4</span></div>` })],
+      ["Lembrete", island({ w: 372, h: 150, r: 30, ears: 10, pad: 15, html: `
+        <div class="band">${drop(16, .5)}<span class="num">2/4</span></div>
+        <div style="text-align:center;margin-top:8px"><div class="t1" style="font-size:16px">Hora de beber água</div><div class="t2">2 de 4 garrafas · 1,0 de 2,0 L</div></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px">
+          <span class="btn">Bebi uma garrafa</span><span class="btn ghost">Daqui a 15 min</span>
+        </div>` })],
+      ["Confirmação", island({ w: 300, h: 32, r: 16, ears: 8, pad: 14, html: `<div class="band"><span style="display:flex;gap:6px;align-items:center">${drop(15, .75)}<span class="num accent">+1</span></span><span class="num">3/4</span></div>` })],
+      ["Meta batida", island({ w: 300, h: 118, r: 30, ears: 10, pad: 15, html: `
+        <div class="band">${drop(16, 1)}${check(16)}</div>
+        <div style="display:flex;flex-direction:column;align-items:center;margin-top:6px">${drop(30, 1, { bubble: true })}
+          <div class="t1" style="margin-top:6px">Meta do dia batida</div><div class="t2">4 de 4 garrafas · 2,0 L</div></div>` })],
+    ],
+  },
+  {
+    name: "B · Anel de progresso",
+    note: "O progresso vira um anel em volta da gota, que vai no lugar da barra. Mais estreita e mais baixa. As ações são dois botões redondos de ícone (+ cheio no acento, relógio em cinza), com dica ao passar o mouse. Compacta mostra um anel mini no lugar do “2/4”.",
+    states: [
+      ["Compacta", island({ w: 258, h: 32, r: 16, ears: 8, pad: 13, html: `<div class="band">${drop(15, .5)}${ring(18, .5, { stroke: 3, inner: false })}</div>` })],
+      ["Lembrete", island({ w: 330, h: 98, r: 28, ears: 10, pad: 14, html: `
+        <div style="height:32px"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:2px">${ring(48, .5)}
+          <div style="flex:1"><div class="t1">Hora de beber água</div><div class="t2">2 de 4 garrafas</div></div>
+          <span class="icon-btn">${clock}</span><span class="icon-btn fill">${plus}</span>
+        </div>` })],
+      ["Confirmação", island({ w: 330, h: 98, r: 28, ears: 10, pad: 14, html: `
+        <div style="height:32px"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:2px">${ring(48, .75)}
+          <div style="flex:1"><div class="t1">Garrafa registrada</div><div class="t2">3 de 4 garrafas</div></div><span class="num accent">+1</span>
+        </div>` })],
+      ["Meta batida", island({ w: 330, h: 98, r: 28, ears: 10, pad: 14, html: `
+        <div style="height:32px"></div>
+        <div style="display:flex;align-items:center;gap:12px;margin-top:2px">${ring(48, 1, { bubble: true })}
+          <div style="flex:1"><div class="t1">Meta do dia batida</div><div class="t2">4 de 4 garrafas · 2,0 L</div></div>${check(22)}
+        </div>` })],
+    ],
+  },
+  {
+    name: "C · Uma linha só",
+    note: "A ilha quase não desce: cresce para os lados e ganha uma linha abaixo do notch. Lê-se de relance, sem tapar a tela. Confirmação e meta nem expandem: a compacta alarga com o recado. Barra de 4 pt no rodapé da própria ilha.",
+    states: [
+      ["Compacta", island({ w: 262, h: 32, r: 16, ears: 8, pad: 14, html: `<div class="band">${drop(15, .5)}<span class="num">2/4</span></div>` })],
+      ["Lembrete", island({ w: 410, h: 78, r: 22, ears: 10, pad: 14, html: `
+        <div class="band">${drop(15, .5)}<span class="num">2/4</span></div>
+        <div style="display:flex;align-items:center;gap:10px;height:32px">
+          <div class="t1" style="flex:1;font-size:14px">Hora de beber água</div>
+          <span class="link">15 min</span><span class="btn" style="height:24px;border-radius:12px;padding:0 12px;font-size:12px">Bebi uma garrafa</span>
+        </div>
+        <div class="bar" style="margin:0 -14px;border-radius:0"><i style="width:50%;border-radius:0"></i></div>` })],
+      ["Confirmação", island({ w: 330, h: 32, r: 16, ears: 8, pad: 14, html: `<div class="band"><span style="display:flex;gap:7px;align-items:center">${drop(15, .75)}<span style="font-size:12px;font-weight:600">+1 garrafa</span></span><span class="num">3/4</span></div>` })],
+      ["Meta batida", island({ w: 330, h: 32, r: 16, ears: 8, pad: 14, html: `<div class="band"><span style="display:flex;gap:7px;align-items:center">${drop(15, 1, { bubble: true })}<span style="font-size:12px;font-weight:600">Meta batida</span></span>${check(16)}</div>` })],
+    ],
+  },
+];
+
+document.getElementById("root").innerHTML = variants.map(v => `
+  <section class="variant">
+    <h2>${v.name}</h2><p>${v.note}</p>
+    <div class="row">${v.states.map(([cap, html]) => `<div>${screen(html)}<div class="cap">${cap}</div></div>`).join("")}</div>
+  </section>`).join("");
+</script>
+</body>
+</html>

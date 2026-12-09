@@ -122,7 +122,7 @@ final class ReminderScheduler {
     private func recomputeIsland(log: HydrationLog, now: Date, drank: Bool, next: Date?) {
         defaults.set([Double](), forKey: Key.scheduled)
         let island = ReminderIsland.shared
-        island.update(bottles: log.todayBottles, goal: log.settings.goalBottles, progress: log.progress)
+        island.update(log: log)
 
         if drank || !isBehind(log, now: now) {
             island.resolveReminder()

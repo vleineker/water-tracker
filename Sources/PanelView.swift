@@ -68,15 +68,12 @@ struct PanelView: View {
             if store.settings.garminEnabled, let problem = garmin.problem {
                 garminRow(problem)
             }
-            footer
-            // Molde comum dos apps vleineker: o aviso de versão fica logo acima do
-            // crédito, e o crédito é a última linha do app.
-            VStack(alignment: .leading, spacing: 2) {
-                if let release = updater.available {
-                    updateRow(release)
-                }
-                credit
+            // O aviso de versão fica logo acima da última linha do app, que leva a
+            // engrenagem, o crédito no meio e o "Sair".
+            if let release = updater.available {
+                updateRow(release)
             }
+            footer
         }
         .monospacedDigit()
         .padding(.top, 12)
@@ -316,10 +313,7 @@ struct PanelView: View {
 
             Button("Testar lembrete") {
                 if store.settings.reminderStyle == .island {
-                    let log = store.log
-                    ReminderIsland.shared.update(
-                        bottles: log.todayBottles, goal: log.settings.goalBottles, progress: log.progress
-                    )
+                    ReminderIsland.shared.update(log: store.log)
                     ReminderIsland.shared.showReminder(counts: false)
                 } else {
                     NotificationManager.shared.postReminder()
@@ -427,5 +421,8 @@ struct PanelView: View {
             .keyboardShortcut("q")
             .padding(.trailing, -6)
         }
+        // Centrado no painel, não no espaço que sobra entre a engrenagem e o "Sair",
+        // que têm larguras diferentes.
+        .overlay { credit }
     }
 }

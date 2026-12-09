@@ -45,26 +45,50 @@ struct IslandGeometry: Equatable {
         )
     }
 
-    /// Tamanho da forma preta em cada estado. Escondida e presa ao notch, ela tem o
-    /// tamanho do próprio notch, então cresce de dentro dele.
-    func shapeSize(for mode: IslandMode) -> CGSize {
+    /// Altura da faixa de cima: a do notch, ou 32 na pílula flutuante.
+    var bandHeight: CGFloat { attached ? notchHeight : IslandStyle.floatingBand }
+
+    /// Orelhas côncavas que ligam a ilha à borda da tela. Só presa ao notch, e zero
+    /// quando escondida, para crescer de dentro do notch.
+    func ear(for mode: IslandMode) -> CGFloat {
+        guard attached else { return 0 }
         switch mode {
-        case .hidden:
-            return attached ? CGSize(width: notchWidth, height: notchHeight) : IslandStyle.pillSize
-        case .compact:
-            return attached
-                ? CGSize(width: notchWidth + 2 * IslandStyle.compactSide, height: notchHeight)
-                : IslandStyle.pillSize
-        case .reminder:
-            return CGSize(width: IslandStyle.expandedWidth, height: notchHeight + IslandStyle.reminderHeight)
-        case .confirmation, .goal:
-            return CGSize(width: IslandStyle.expandedWidth, height: notchHeight + IslandStyle.shortHeight)
+        case .hidden: return 0
+        case .compact, .confirmation: return IslandStyle.earCompact
+        case .reminder, .goal: return IslandStyle.earExpanded
         }
     }
 
+    /// Tamanho do corpo preto em cada estado, sem as orelhas. Escondida e presa ao
+    /// notch, ela tem o tamanho do próprio notch.
+    func shapeSize(for mode: IslandMode) -> CGSize {
+        switch mode {
+        case .hidden:
+            return attached
+                ? CGSize(width: notchWidth, height: notchHeight)
+                : CGSize(width: IslandStyle.floatingCompactWidth, height: bandHeight)
+        case .compact:
+            return CGSize(
+                width: attached ? notchWidth + 2 * IslandStyle.compactSide : IslandStyle.floatingCompactWidth,
+                height: bandHeight
+            )
+        case .confirmation:
+            return CGSize(
+                width: attached ? notchWidth + 2 * IslandStyle.confirmationSide : IslandStyle.floatingConfirmationWidth,
+                height: bandHeight
+            )
+        case .reminder:
+            return CGSize(width: IslandStyle.reminderWidth, height: bandHeight + IslandStyle.reminderBody)
+        case .goal:
+            return CGSize(width: IslandStyle.goalWidth, height: bandHeight + IslandStyle.goalBody)
+        }
+    }
+
+    /// Janela da ilha: o corpo mais as orelhas dos dois lados.
     func windowFrame(for mode: IslandMode) -> NSRect {
         let size = shapeSize(for: mode)
-        return NSRect(x: centerX - size.width / 2, y: topY - size.height, width: size.width, height: size.height)
+        let width = size.width + 2 * ear(for: mode)
+        return NSRect(x: centerX - width / 2, y: topY - size.height, width: width, height: size.height)
     }
 }
 
@@ -194,10 +218,12 @@ final class ReminderIsland {
 
     // MARK: - O que mostrar
 
-    func update(bottles: Int, goal: Int, progress: Double) {
-        model.bottles = bottles
-        model.goal = goal
-        model.progress = progress
+    func update(log: HydrationLog) {
+        model.bottles = log.todayBottles
+        model.goal = log.settings.goalBottles
+        model.progress = log.progress
+        model.todayML = log.todayML
+        model.goalML = log.goalML
     }
 
     /// Lembrete atrasado: expande e, depois de uns 8 s, encolhe para a compacta.
