@@ -8,6 +8,9 @@ import UserNotifications
 /// horário, então o macOS entrega mesmo com o app parado em App Nap. A lista é refeita
 /// a cada garrafa somada ou removida, ajuste, virada do dia, volta do sono, mudança de
 /// relógio ou fuso, e "Lembrar em 15 min".
+///
+/// Com o estilo Ilha nos Ajustes, nada vai para o sistema: o primeiro horário da
+/// mesma lista arma o timer da `ReminderIsland`, refeito a cada recálculo.
 @MainActor
 final class ReminderScheduler {
     static let shared = ReminderScheduler()
@@ -22,6 +25,8 @@ final class ReminderScheduler {
         static let snoozedUntil = "gota.reminder.snoozedUntil"
         static let scheduled = "gota.reminder.scheduled"
         static let debugGap = "gota.debugIntervalSeconds"
+        /// Dia (`yyyy-MM-dd`) em que a ilha já mostrou a meta batida.
+        static let islandGoalDay = "gota.island.goalShownDay"
     }
 
     private let defaults = UserDefaults.standard
@@ -39,6 +44,10 @@ final class ReminderScheduler {
                 (NotificationCenter.default, .NSSystemClockDidChange),
                 (NotificationCenter.default, .NSSystemTimeZoneDidChange),
                 (NSWorkspace.shared.notificationCenter, NSWorkspace.didWakeNotification),
+                // A ilha depende de um timer do app: reconfere ao acender a tela e ao
+                // voltar para a sessão, caso o timer tenha atrasado.
+                (NSWorkspace.shared.notificationCenter, NSWorkspace.screensDidWakeNotification),
+                (NSWorkspace.shared.notificationCenter, NSWorkspace.sessionDidBecomeActiveNotification),
             ]
             for (center, name) in names {
                 center.addObserver(forName: name, object: nil, queue: .main) { _ in
@@ -55,7 +64,7 @@ final class ReminderScheduler {
         store.refreshDay()
         let now = Date()
         let log = store.log
-        noteDrinkIfAny(log, now: now)
+        let drank = noteDrinkIfAny(log, now: now)
         noteDeliveredScheduled(before: now)
 
         // Nada toca antes de 1 s: é o menor gatilho do sistema, e o horário guardado
@@ -71,6 +80,12 @@ final class ReminderScheduler {
 
         let center = UNUserNotificationCenter.current()
         center.removeAllPendingNotificationRequests()
+
+        if log.settings.reminderStyle == .island {
+            recomputeIsland(log: log, now: now, drank: drank, next: times.first)
+            return
+        }
+        ReminderIsland.shared.stop()
         for (index, fireDate) in times.enumerated() {
             let request = UNNotificationRequest(
                 identifier: Self.idPrefix + String(index),
@@ -100,6 +115,52 @@ final class ReminderScheduler {
         }
     }
 
+    // MARK: - Ilha
+
+    /// Com a ilha, o lembrete só conta como entregue quando aparece de verdade, então
+    /// a lista de agendados fica vazia (`noteDeliveredScheduled` não tem o que marcar).
+    private func recomputeIsland(log: HydrationLog, now: Date, drank: Bool, next: Date?) {
+        defaults.set([Double](), forKey: Key.scheduled)
+        let island = ReminderIsland.shared
+        island.update(bottles: log.todayBottles, goal: log.settings.goalBottles, progress: log.progress)
+
+        if drank || !isBehind(log, now: now) {
+            island.resolveReminder()
+        }
+        if drank {
+            if log.metGoalToday, defaults.string(forKey: Key.islandGoalDay) != log.todayKey {
+                defaults.set(log.todayKey, forKey: Key.islandGoalDay)
+                island.showGoal()
+            } else {
+                island.showConfirmation()
+            }
+        }
+
+        island.arm(at: next) {
+            ReminderScheduler.shared.islandFired()
+        }
+        NSLog("Water Tracker: ilha armada; próximo: \(next.map { "\($0)" } ?? "nenhum")")
+    }
+
+    /// O timer da ilha chegou ao horário: mostra o lembrete, marca como entregue e
+    /// recalcula (o próximo espera o espaço mínimo a partir de agora).
+    private func islandFired() {
+        let store = HydrationStore.shared
+        store.refreshDay()
+        guard store.log.settings.reminderStyle == .island else { return }
+        noteDelivered(at: Date())
+        ReminderIsland.shared.showReminder()
+        recompute()
+    }
+
+    /// O dia está atrás do ritmo agora, dentro da janela ativa. Usa as mesmas regras
+    /// do núcleo (`activeWindow`, `paceCrossing`), sem mudá-las.
+    private func isBehind(_ log: HydrationLog, now: Date) -> Bool {
+        guard let window = log.activeWindow(on: now), now >= window.start, now < window.end,
+              let crossing = log.paceCrossing(on: now) else { return false }
+        return crossing <= now
+    }
+
     // MARK: - Privado
 
     /// O app não roda na hora da entrega, então o último lembrete agendado cujo
@@ -112,13 +173,19 @@ final class ReminderScheduler {
         }
     }
 
-    private func noteDrinkIfAny(_ log: HydrationLog, now: Date) {
+    /// Devolve `true` quando o total do dia subiu desde o último recálculo, venha a
+    /// garrafa do painel, da notificação, da ilha, do Garmin ou do iPhone.
+    @discardableResult
+    private func noteDrinkIfAny(_ log: HydrationLog, now: Date) -> Bool {
         let current = (day: log.todayKey, bottleML: log.settings.bottleML, ml: log.todayML)
+        var drank = false
         if let lastSeen, lastSeen.day == current.day, lastSeen.bottleML == current.bottleML,
            current.ml > lastSeen.ml {
             defaults.set(now, forKey: Key.lastDrinkAt)
+            drank = true
         }
         lastSeen = current
+        return drank
     }
 
     private func minimumGap(_ settings: Settings) -> TimeInterval {
