@@ -16,7 +16,7 @@ extension Color {
     /// Acento único do painel: o destaque do design system do vleineker.com, `#1d69b5`
     /// no claro e `#8ccfff` no escuro. É fixo porque `Color.accentColor` segue o acento
     /// do macOS e com "Grafite" deixava o "+1 garrafa" e a barra cinzas.
-    static let gotaAccent = Color(nsColor: NSColor(name: nil) { appearance in
+    static let waterTrackerAccent = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua
             ? NSColor(srgbRed: 0x8c / 255, green: 0xcf / 255, blue: 1, alpha: 1)
             : NSColor(srgbRed: 0x1d / 255, green: 0x69 / 255, blue: 0xb5 / 255, alpha: 1)
@@ -24,7 +24,7 @@ extension Color {
 
     /// Rótulo sobre o botão cheio no acento: branco no claro (5,6:1) e preto no escuro,
     /// onde branco sobre `#8ccfff` ficaria em 1,7:1.
-    static let gotaOnAccent = Color(nsColor: NSColor(name: nil) { appearance in
+    static let waterTrackerOnAccent = Color(nsColor: NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.aqua, .darkAqua]) == .darkAqua ? .black : .white
     })
 }
@@ -83,7 +83,7 @@ struct PanelView: View {
         .padding(.horizontal, 14)
         .padding(.bottom, 6)
         .frame(width: 250)
-        .tint(.gotaAccent)
+        .tint(.waterTrackerAccent)
         .onAppear {
             NotificationManager.shared.refreshStatus()
             updater.checkIfDue()
@@ -102,7 +102,7 @@ struct PanelView: View {
         HStack(alignment: .firstTextBaseline, spacing: 6) {
             // PENDENTE: trocar pelo logo do app (design/logo.svg, 20 pt de altura, claro e
             // escuro) junto com a troca de nome para Water Tracker.
-            Text("Gota").font(.headline).foregroundStyle(.primary)
+            Text("Water Tracker").font(.headline).foregroundStyle(.primary)
             if NotificationManager.shared.authorizationDenied {
                 Image(systemName: "bell.slash")
                     .font(.caption)
@@ -114,7 +114,7 @@ struct PanelView: View {
                 if goalMet {
                     Image(systemName: "checkmark.circle.fill")
                         .font(.body)
-                        .foregroundStyle(Color.gotaAccent)
+                        .foregroundStyle(Color.waterTrackerAccent)
                 }
                 countText
             }
@@ -133,7 +133,7 @@ struct PanelView: View {
         GeometryReader { geo in
             ZStack(alignment: .leading) {
                 Capsule().fill(.quaternary)
-                Capsule().fill(Color.gotaAccent)
+                Capsule().fill(Color.waterTrackerAccent)
                     .frame(width: geo.size.width * progress)
             }
         }
@@ -162,9 +162,9 @@ struct PanelView: View {
     @ViewBuilder
     private func streakDot(_ day: StreakDay) -> some View {
         if day.met {
-            Circle().fill(Color.gotaAccent).frame(width: 5, height: 5)
+            Circle().fill(Color.waterTrackerAccent).frame(width: 5, height: 5)
         } else if day.isToday {
-            Circle().strokeBorder(Color.gotaAccent, lineWidth: 1).frame(width: 5, height: 5)
+            Circle().strokeBorder(Color.waterTrackerAccent, lineWidth: 1).frame(width: 5, height: 5)
         } else {
             Circle().fill(.quaternary).frame(width: 5, height: 5)
         }
@@ -186,7 +186,7 @@ struct PanelView: View {
                         Button {
                             withAnimation(.easeOut(duration: 0.2)) { store.add(1) }
                         } label: {
-                            Text("+1 garrafa").foregroundStyle(Color.gotaOnAccent)
+                            Text("+1 garrafa").foregroundStyle(Color.waterTrackerOnAccent)
                         }
                         .buttonStyle(.borderedProminent)
                     }
@@ -327,7 +327,7 @@ struct PanelView: View {
         } label: {
             Text("Nova versão \(release.version) disponível")
                 .font(.caption)
-                .foregroundStyle(Color.gotaAccent)
+                .foregroundStyle(Color.waterTrackerAccent)
         }
         .buttonStyle(.borderless)
         .help("Abre a página da versão nova")

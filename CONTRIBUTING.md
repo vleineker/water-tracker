@@ -1,6 +1,6 @@
-# Contribuindo com o Gota
+# Contribuindo com o Water Tracker
 
-Obrigado pelo interesse. O Gota é pequeno de propósito: um app de barra de
+Obrigado pelo interesse. O Water Tracker é pequeno de propósito: um app de barra de
 menus que faz uma coisa. Mudança boa é a que deixa o app mais simples ou mais
 confiável; feature nova vale conversar numa issue antes.
 
@@ -21,7 +21,7 @@ Para mexer no Garmin, também precisa de Node 20 ou mais novo
 
 ```bash
 ./test.sh    # só os testes
-./build.sh   # testes, compila, instala em ~/Applications/Gota.app e abre
+./build.sh   # testes, compila, instala em ~/Applications/Water Tracker.app e abre
 ```
 
 O `build.sh` para se algum teste falhar. O ajudante do Garmin tem testes
@@ -40,7 +40,7 @@ cd garmin && npm ci && npm test
   notificações, arquivos, login item, ajudante do Garmin).
 - `Widget/`: o widget de desktop, uma extensão compilada à parte pelo
   `build.sh`. A ficha em `Resources/Widget-Metadata.appintents` é escrita à mão
-  e precisa bater com o nome do módulo (`GotaWidget`) e do intent
+  e precisa bater com o nome do módulo (`WaterTrackerWidget`) e do intent
   (`AddBottleIntent`); se divergir, o "+" do widget para de funcionar sem erro
   de build.
 - `garmin/`: o ajudante em Node que lê e grava a água no Garmin Connect. O
